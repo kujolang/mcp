@@ -3,18 +3,15 @@ import { createInterface } from "node:readline";
 import { randomUUID } from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
+import { readGatewayJson, validateGateway } from "./gateway-transport.mjs";
 import { controlledCall, validateControl, controlledResultSchema, idValid } from "./controlled-ability.mjs";
 
 export function startAbilityMcp({ control = null, gatewayTransport = null } = {}) {
 if (control) validateControl(control);
 
 const server = { name: "kujo-ability", version: "1.3.1" };
-const configuredBase = process.env.KUJO_ABILITY_GATEWAY_URL || "http://127.0.0.1:8080";
+const base = validateGateway(process.env.KUJO_ABILITY_GATEWAY_URL || "http://127.0.0.1:8080");
 const token = process.env.KUJO_ABILITY_GATEWAY_TOKEN || "";
-const parsed = new URL(configuredBase);
-if (parsed.protocol !== "https:" && !["127.0.0.1", "localhost", "::1"].includes(parsed.hostname)) throw new Error("KUJO_ABILITY_GATEWAY_URL must use HTTPS unless it is loopback");
-if (parsed.username || parsed.password || parsed.search || parsed.hash) throw new Error("KUJO_ABILITY_GATEWAY_URL must not contain credentials, query parameters, or a fragment");
-const base = `${parsed.origin}${parsed.pathname}`.replace(/\/$/, "");
 const configuredTimeout = Number(process.env.KUJO_ABILITY_REQUEST_TIMEOUT_MS || 30000);
 const timeoutMs = Number.isFinite(configuredTimeout) ? Math.min(Math.max(configuredTimeout, 1000), 60000) : 30000;
 
@@ -33,10 +30,7 @@ async function gateway(path, options = {}) {
   try {
     const { signal: _externalSignal, ...requestOptions } = options;
     const response = await fetch(`${base}${path}`, { ...requestOptions, headers, signal: controller.signal, redirect: "error" });
-    const raw = await response.text();
-    if (raw.length > 1_048_576) throw new Error("gateway response exceeded 1 MiB");
-    let body;
-    try { body = raw ? JSON.parse(raw) : {}; } catch { throw new Error(`gateway returned non-JSON (${response.status})`); }
+    const body = await readGatewayJson(response);
     if (!response.ok) {
       const error = new Error(body?.error?.message || body?.message || `gateway returned ${response.status}`);
       error.status = response.status;

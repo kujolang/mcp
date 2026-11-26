@@ -3,6 +3,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
+import { readGatewayJson } from "../integrations/kujo-ability/bin/gateway-transport.mjs";
 
 const directory = await mkdtemp(join(tmpdir(), "kujo-ability-connector-"));
 const output = join(directory, "mcp.json");
@@ -15,6 +16,29 @@ function run(...args) {
 }
 
 try {
+  for (const args of [[], ["serve"]]) {
+    const result = spawnSync(process.execPath, [cli, ...args], {
+      input: JSON.stringify({ jsonrpc: "2.0", id: 1, method: "initialize" }) + "\n",
+      encoding: "utf8",
+      env: { ...process.env, KUJO_ABILITY_GATEWAY_URL: "http://[::1]:8080" },
+    });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(JSON.parse(result.stdout).result.serverInfo.name, "kujo-ability");
+  }
+
+  let cancelled = false;
+  const oversized = new Response(new ReadableStream({
+    pull(controller) {
+      controller.enqueue(new Uint8Array(1_048_577));
+    },
+    cancel() {
+      cancelled = true;
+    },
+  }));
+  await assert.rejects(readGatewayJson(oversized), /exceeded 1 MiB/);
+  assert.equal(cancelled, true);
+  assert.deepEqual(await readGatewayJson(new Response('{"text":"é"}')), { text: "é" });
+
   await writeFile(output, `${JSON.stringify({ mcpServers: { preserved: { command: "preserved" } }, note: "keep" })}\n`);
 
   const connected = run("connect", "--host", "generic", "--scope", "project", "--gateway", "http://127.0.0.1:8080", "--output", output, "--skip-health");

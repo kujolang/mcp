@@ -4,6 +4,7 @@ import { access, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises
 import { constants } from "node:fs";
 import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { readGatewayJson, validateGateway } from "./gateway-transport.mjs";
 
 const VERSION = "1.3.1";
 const SERVER_NAME = "kujo-ability";
@@ -59,20 +60,6 @@ function validateHost(host) {
   if (!["auto", "codex", "cursor", "vscode", "generic"].includes(host)) {
     throw new Error(`unsupported host '${host}'; expected auto, codex, cursor, vscode, or generic`);
   }
-}
-
-function validateGateway(value) {
-  let url;
-  try {
-    url = new URL(value);
-  } catch {
-    throw new Error("gateway must be an absolute URL");
-  }
-  const loopback = ["localhost", "127.0.0.1", "::1", "[::1]"].includes(url.hostname);
-  if (url.protocol !== "https:" && !(url.protocol === "http:" && loopback)) {
-    throw new Error("non-loopback gateways must use HTTPS");
-  }
-  return url.origin + url.pathname.replace(/\/$/, "");
 }
 
 function defaultOutput(host, scope) {
@@ -152,9 +139,12 @@ function configuredDocument(existing, host, gateway) {
 async function discover(gateway) {
   const headers = { accept: "application/json" };
   if (process.env.KUJO_ABILITY_GATEWAY_TOKEN) headers.authorization = `Bearer ${process.env.KUJO_ABILITY_GATEWAY_TOKEN}`;
-  const response = await fetch(`${gateway}/v1/ai/mcp/tools`, { headers, signal: AbortSignal.timeout(10_000) });
-  if (!response.ok) throw new Error(`gateway discovery failed with HTTP ${response.status}`);
-  const payload = await response.json();
+  const response = await fetch(`${gateway}/v1/ai/mcp/tools`, { headers, signal: AbortSignal.timeout(10_000), redirect: "error" });
+  if (!response.ok) {
+    await response.body?.cancel();
+    throw new Error(`gateway discovery failed with HTTP ${response.status}`);
+  }
+  const payload = await readGatewayJson(response);
   const tools = payload?.data?.tools;
   if (!Array.isArray(tools)) throw new Error("gateway discovery returned an invalid tool catalog");
   return tools.map((tool) => tool.name).filter((name) => typeof name === "string");
@@ -253,7 +243,10 @@ User-scope configuration requires --output so host settings are never guessed.
 
 try {
   const options = parseOptions(process.argv.slice(3));
-  if (command === "serve") await import("./kujo-ability-mcp.mjs");
+  if (command === "serve") {
+    const { startAbilityMcp } = await import("./kujo-ability-mcp.mjs");
+    startAbilityMcp();
+  }
   else if (command === "connect") await connect(options);
   else if (command === "doctor") await doctor(options);
   else if (command === "disable") await removeConnection(options, false);
