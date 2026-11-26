@@ -1,0 +1,22 @@
+MAX_LOG_TAIL_BYTES := 1048576
+
+export func read_recent_log_entries(path, max_entries) {
+    if !file_exists(path) { return [] }
+    size := file_size(path)
+    offset := max(0, size - MAX_LOG_TAIL_BYTES)
+    # Include the byte before the tail so a line starting at the boundary survives.
+    start := max(0, offset - 1)
+    content := decode_text_lossy(io_read_at(path, start, size - start), "utf-8", 3 * (MAX_LOG_TAIL_BYTES + 1))
+    lines := split(content, "\n")
+    first := 0
+    if start > 0 { first = 1 }
+
+    recent := []
+    index := len(lines) - 1
+    while index >= first && len(recent) < max_entries {
+        line := lines[index]
+        if trim(line) != "" { recent := push(recent, {"text": line}) }
+        index = index - 1
+    }
+    return reverse(recent)
+}

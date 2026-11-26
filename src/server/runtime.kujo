@@ -11,6 +11,7 @@ export entry_loaded := true
 from src.core.framework import check_path, safe_read, safe_write, str_schema, bool_schema, int_schema, arr_schema, obj_schema, json_success
 from src.tools.registry import register_all_tools, execute_registered_tool
 from src.resources.registry import register_all_resources, read_registered_resource
+from src.core.audit_log import read_recent_log_entries
 from src.server.tree_cache import tree_cache_key, remember_tree_result
 
 # =============================================================================
@@ -278,32 +279,6 @@ func write_in_scope(fp, content) {
 func log_call(entry_type, source, msg, data) {
     entry := "[" + format_date(now(), "YYYY-MM-DD HH:mm:ss") + "] " + entry_type + "/" + source + " " + msg
     append_file(LOG_FILE, entry + "\n")
-}
-
-func read_log_entries() {
-    if !file_exists(LOG_FILE) { return [] }
-    content := read_file(LOG_FILE)
-    lines := split(content, "\n")
-    result := []
-    for line in lines {
-        if trim(line) != "" {
-            result := push(result, {"text": line})
-        }
-    }
-
-    if len(result) <= MAX_LOG_ENTRIES {
-        return result
-    }
-
-    start_index := len(result) - MAX_LOG_ENTRIES
-    trimmed := []
-    idx := start_index
-    while idx < len(result) {
-        trimmed := push(trimmed, result[idx])
-        idx := idx + 1
-    }
-
-    return trimmed
 }
 
 REQUEST_LIMIT_STATE := {
@@ -630,6 +605,7 @@ resource_deps := {
     "allowed_dir": ALLOWED_DIR,
     "allowed_dirs": ALLOWED_DIRS,
     "log_file": LOG_FILE,
+    "max_log_entries": MAX_LOG_ENTRIES,
     "repo_docs_dir": "./docs"
 }
 if RESOURCES_ENABLED {
@@ -1035,7 +1011,7 @@ server := server.route("GET", "/mcp/v1/logs", func(req) {
         return json_response(limits["status"], limits["body"])
     }
 
-    entries := read_log_entries()
+    entries := read_recent_log_entries(LOG_FILE, MAX_LOG_ENTRIES)
     return json_response(200, {"entries": entries, "total": len(entries)})
 })
 

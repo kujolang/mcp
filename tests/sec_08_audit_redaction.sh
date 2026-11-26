@@ -53,4 +53,18 @@ if grep -q "$secret" mcp-calls.log; then
 	exit 1
 fi
 
+node -e 'const fs = require("node:fs"); const latest = fs.readFileSync("mcp-calls.log"); fs.writeFileSync("mcp-calls.log", "OLD-LOG-LINE\n" + ".".repeat(1_048_576) + "\n" + latest)'
+entries=$(curl -fsS http://127.0.0.1:8931/mcp/v1/logs)
+resource=$(curl -fsS -X POST http://127.0.0.1:8931/mcp/v1/resources/read -H 'Content-Type: application/json' -d '{"params":{"uri":"log://calls"}}')
+node - "$entries" "$resource" <<'NODE'
+const assert = require("node:assert/strict");
+const http = JSON.parse(process.argv[2]);
+const resource = JSON.parse(process.argv[3]);
+assert.ok(http.total > 0);
+assert.match(JSON.stringify(http.entries), /Tool call: write_safe_patch/);
+assert.doesNotMatch(JSON.stringify(http.entries), /OLD-LOG-LINE|\.{50}/);
+assert.doesNotMatch(JSON.stringify(resource), /OLD-LOG-LINE|\.{50}/);
+assert.match(JSON.stringify(resource), /Tool call: write_safe_patch/);
+NODE
+
 echo "sec_08_audit_redaction: all checks passed"

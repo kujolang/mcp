@@ -2,6 +2,8 @@
 #
 # Co-locates resource metadata and readers for centralized runtime registration.
 
+from src.core.audit_log import read_recent_log_entries
+
 export func register_all_resources(deps) {
     return {
         "project://docs": {
@@ -110,18 +112,7 @@ export func read_registered_resource(resource_uri, deps) {
     }
 
     if resource_uri == "log://calls" {
-        if !file_exists(log_file) {
-            return {"ok": true, "content": to_json([]), "mime_type": "application/json"}
-        }
-
-        content := read_file(log_file)
-        lines := split(content, "\n")
-        entries := []
-        for line in lines {
-            if trim(line) != "" {
-                entries := push(entries, {"text": line})
-            }
-        }
+        entries := read_recent_log_entries(log_file, deps["max_log_entries"])
         return {"ok": true, "content": to_json(entries), "mime_type": "application/json"}
     }
 
