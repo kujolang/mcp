@@ -1,0 +1,16 @@
+# Keep one minute of optional read results with fixed per-process bounds.
+MAX_ENTRIES := 64
+MAX_KEY_BYTES := 2048
+MAX_RESULT_BYTES := 65536
+
+export func tree_cache_key(name, arguments) {
+    key := name + "|" + to_json(arguments)
+    if byte_length(key) > MAX_KEY_BYTES { return "" }
+    return key
+}
+
+export func remember_tree_result(entries, key, result) {
+    if len(entries) >= MAX_ENTRIES || byte_length(to_json(result)) > MAX_RESULT_BYTES { return entries }
+    entries[key] := result
+    return entries
+}

@@ -77,7 +77,7 @@ or bypass the server's authentication and request guardrails.
 - `resources.enabled`: enable or disable resource endpoints at runtime.
 - `tools.default_timeout_ms`: default timeout budget for timeout-aware tools.
 - `tools.scan_max_entries`, `tools.scan_max_files`, `tools.scan_max_bytes`: hard recursive traversal ceilings.
-- `tools.tree_cache_enabled`: enable the process-local index cache, bounded to the current minute; `refresh_index` bypasses it.
+- `tools.tree_cache_enabled`: enable the process-local index cache, bounded to 64 responses per minute and 64 KiB of serialized data per response. The server skips cache keys larger than 2 KiB. Set `refresh_index` to bypass the cache.
 - `permissions.allowed_directories`: one or more allowed roots for file traversal.
 
 ## Multi-Root Write Semantics

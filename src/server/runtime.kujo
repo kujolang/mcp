@@ -11,6 +11,7 @@ export entry_loaded := true
 from src.core.framework import check_path, safe_read, safe_write, str_schema, bool_schema, int_schema, arr_schema, obj_schema, json_success
 from src.tools.registry import register_all_tools, execute_registered_tool
 from src.resources.registry import register_all_resources, read_registered_resource
+from src.server.tree_cache import tree_cache_key, remember_tree_result
 
 # =============================================================================
 # Configuration
@@ -186,7 +187,7 @@ TOOLS_SCAN_MAX_ENTRIES := read_optional_positive_int(tools_cfg, "scan_max_entrie
 TOOLS_SCAN_MAX_FILES := read_optional_positive_int(tools_cfg, "scan_max_files", "tools", 4000)
 TOOLS_SCAN_MAX_BYTES := read_optional_positive_int(tools_cfg, "scan_max_bytes", "tools", 67108864)
 TOOLS_TREE_CACHE_ENABLED := read_optional_bool(tools_cfg, "tree_cache_enabled", "tools", false)
-TREE_INDEX_CACHE := {}
+TREE_INDEX_CACHE := {"window": "", "entries": {}}
 
 if config_has_key(resources_cfg, "enabled") && type(resources_cfg["enabled"]) != "bool" {
     config_fail("resources.enabled must be a boolean")
@@ -313,7 +314,7 @@ REQUEST_LIMIT_STATE := {
 func enforce_request_limits(req) {
     body_size := 0
     try {
-        body_size := len(to_string(req["body"]))
+        body_size := byte_length(to_string(req["body"]))
     } except err {
     }
 
@@ -786,12 +787,24 @@ server := server.route("POST", "/mcp/v1/tools/call", func(req) {
     if config_has_key(tparams, "refresh_index") && type(tparams["refresh_index"]) == "bool" {
         refresh_index := tparams["refresh_index"] == true
     }
-    cache_key := tname + "|" + to_json(tparams) + "|" + format_date(now(), "YYYY-MM-DD HH:mm")
-    if TOOLS_TREE_CACHE_ENABLED && cacheable_tool && !refresh_index && config_has_key(TREE_INDEX_CACHE, cache_key) {
-        cached_result := TREE_INDEX_CACHE[cache_key]
-        cached_result["cache_hit"] := true
-        log_call("info", "tool", "OK (cached): " + tname, {})
-        return json_response(200, {"jsonrpc": "2.0", "result": cached_result})
+    cache_key := ""
+    cache_entries := {}
+    if TOOLS_TREE_CACHE_ENABLED && cacheable_tool && !refresh_index {
+        cache_key = tree_cache_key(tname, tparams)
+        if cache_key != "" {
+            window := format_date(now(), "YYYY-MM-DD HH:mm")
+            if TREE_INDEX_CACHE["window"] != window {
+                TREE_INDEX_CACHE["window"] := window
+                TREE_INDEX_CACHE["entries"] := {}
+            }
+            cache_entries = TREE_INDEX_CACHE["entries"]
+            if config_has_key(cache_entries, cache_key) {
+                cached_result := cache_entries[cache_key]
+                cached_result["cache_hit"] := true
+                log_call("info", "tool", "OK (cached): " + tname, {})
+                return json_response(200, {"jsonrpc": "2.0", "result": cached_result})
+            }
+        }
     }
 
     result := {}
@@ -820,9 +833,7 @@ server := server.route("POST", "/mcp/v1/tools/call", func(req) {
             result_data := result["data"]
         } except err {
         }
-        if TOOLS_TREE_CACHE_ENABLED && cacheable_tool && !refresh_index {
-            TREE_INDEX_CACHE[cache_key] := result_data
-        }
+        if cache_key != "" { TREE_INDEX_CACHE["entries"] := remember_tree_result(cache_entries, cache_key, result_data) }
         log_call("info", "tool", "OK: " + tname, {})
         return json_response(200, {"jsonrpc": "2.0", "result": result_data})
     }

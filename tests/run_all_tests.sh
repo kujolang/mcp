@@ -17,6 +17,7 @@ bash tests/arc_04_plugin_registration.sh
 
 bash tests/feat_01_file_toolkit_expansion.sh
 bash tests/feat_02_search_semantics.sh
+"$KUJO_BIN" run tests/test_13_tree_cache.kujo --interpreter
 bash tests/feat_03_prompt_workflow_resources.sh
 bash tests/feat_04_tool_timeout_controls.sh
 bash tests/feat_05_multi_root_contracts.sh

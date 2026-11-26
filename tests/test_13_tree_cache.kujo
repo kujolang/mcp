@@ -1,0 +1,15 @@
+from src.server.tree_cache import tree_cache_key, remember_tree_result
+
+entries := {}
+for entry in range(0, 70) {
+    key := tree_cache_key("list_tree_recursive", {"max_depth": entry})
+    entries = remember_tree_result(entries, key, {"cache_hit": false})
+}
+assert(len(entries) == 64, "cache must hold at most 64 entries")
+wide_text := repeat("é", 32768)
+assert(tree_cache_key("search_files", {"pattern": wide_text}) == "", "oversized UTF-8 cache keys must be skipped")
+fresh_entries := remember_tree_result({}, "large", {"text": wide_text})
+assert(len(fresh_entries) == 0, "oversized UTF-8 results must be skipped")
+fresh_entries = remember_tree_result(fresh_entries, "small", {"text": "ok"})
+assert(fresh_entries["small"]["text"] == "ok", "small results must remain cacheable")
+print("test_13_tree_cache: all assertions passed")
