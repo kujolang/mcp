@@ -1,6 +1,6 @@
 # Generated Ability host compatibility
 
-Evidence date: 2026-11-26
+Evidence date: 2026-12-09
 
 Package: `1.3.1`<br>
 Gateway contract: `1.0.0`<br>

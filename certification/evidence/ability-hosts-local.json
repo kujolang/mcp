@@ -1,11 +1,11 @@
 {
   "schema": "kujo.ability.host-certification/v1",
-  "generated_at": "2026-11-26T03:54:21.392Z",
+  "generated_at": "2026-12-09T13:28:28.948Z",
   "source_revisions": {
-    "mcp": "d6fee77aad6fbe48669292d67bb0b21cc556ceb1",
+    "mcp": "0a9c18f0ab902936b3363853fa45f6384c24316f",
     "ability-gateway": "f029f1ad0157e6758c5963d964aca34db1dacc5e",
-    "agents-sdk": "70cd1fb780cf102dd4d09d2d5ba4d24a85ce462c",
-    "kujo-pi": "fe15c9ac0c8a4d854833730e833b698a78127604"
+    "agents-sdk": "18064c845707f2f3e9ac587e9f22660508894858",
+    "kujo-pi": "1ade3136e0e404bfd997099004fe0b6447acb92e"
   },
   "versions": {
     "package": "1.3.1",
@@ -23,7 +23,7 @@
       "command": "node tests/portable_ability_plugin_test.mjs",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 122,
+      "duration_ms": 105,
       "output_sha256": "df2b9a315a307dbbe140681448498cfc136500f4401d5ef925982c7338506ff9",
       "summary": "portable Ability plugin contract passed",
       "limitations": [],
@@ -36,7 +36,7 @@
       "command": "node tests/ability_host_bridge_test.mjs",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 889,
+      "duration_ms": 818,
       "output_sha256": "7de97e2fceda4e8921e0db18b20be69230cdb64546104f365c752c2c3390fa31",
       "summary": "ability host bridge contract passed",
       "limitations": [],
@@ -49,7 +49,7 @@
       "command": "KUJO_REQUIRE_CODEX=1 node tests/codex_clean_profile_test.mjs",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 2065,
+      "duration_ms": 1896,
       "output_sha256": "8376225e9ff1ffcfb240a13eeb0dc4322701abfaeb12b4f2a4769febe3acace6",
       "summary": "Codex clean-profile plugin lifecycle passed (codex-cli 0.144.4)",
       "limitations": [
@@ -64,7 +64,7 @@
       "command": "node tests/ability_connector_cli_test.mjs",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 1871,
+      "duration_ms": 1530,
       "output_sha256": "ffaeda963bebc68bb50bb8bdde87bbc247ece0e1bdf33abfd04cfc5dc07b904f",
       "summary": "ability connector CLI lifecycle passed",
       "limitations": [
@@ -79,7 +79,7 @@
       "command": "KUJO_REQUIRE_VSCODE=1 node tests/vscode_clean_profile_test.mjs",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 938,
+      "duration_ms": 830,
       "output_sha256": "5195c6b5d3744c449f2a3aa2efb1fe955f3e25c6b02a7d8691910861cc8366e1",
       "summary": "VS Code clean-profile MCP registration passed (1.143.1, e646868227c3e3a9e3f24277c8c7220be42c0be7, x64)",
       "limitations": [
@@ -94,7 +94,7 @@
       "command": "node tests/vscode_managed_evidence_test.mjs",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 107,
+      "duration_ms": 92,
       "output_sha256": "04ebd7ca45ac0f03e88a3f19868e2858af123524b8e589eb222dd571297c0f78",
       "summary": "VS Code managed gateway evidence validated",
       "limitations": [
@@ -109,9 +109,9 @@
       "command": "npx vitest run test/control-plane.test.ts",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 3993,
-      "output_sha256": "7f192a1b62407c2cfd23305e915c1b5ddfe6fa88b2f286c92d37228a87eb5fc5",
-      "summary": "   Duration  2.25s (transform 175ms, setup 0ms, import 269ms, tests 300ms, environment 0ms)",
+      "duration_ms": 3833,
+      "output_sha256": "3f2171ae3148af931ad1bedd2dd9c493d743844719b6691a88ab5e7180bb51d4",
+      "summary": "   Duration  2.17s (transform 152ms, setup 0ms, import 230ms, tests 276ms, environment 0ms)",
       "limitations": [
         "The generic client is a controlled Workers fixture with injected authenticated principal properties; the production OAuth transport is exercised separately by the managed VS Code certificate."
       ],
@@ -124,8 +124,8 @@
       "command": "kujo test-run tests/ability_contract_tests.kujo -v",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 1568,
-      "output_sha256": "4febd64f92a9c06aa7d3d6d7500c28705d33a087478e29c984e74d3402b8c3e6",
+      "duration_ms": 535,
+      "output_sha256": "c410f618c2932a90b9f82f81d241a3e0f2cdf176502569ffd9c123a1e6844b1b",
       "summary": "All tests passed! ✨",
       "limitations": [],
       "artifact": "certification/evidence/ability-hosts-local.json"
@@ -137,8 +137,8 @@
       "command": "npm test",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 27168,
-      "output_sha256": "29ed70887dfc199e21516c6b0557b2ce7dfdfcb9c9607f96dd681c84034ee0fd",
+      "duration_ms": 17002,
+      "output_sha256": "279a4a5bde7050bbb165a37a8c580dedac7bf2cdf162aadf2f99decc3809c4b2",
       "summary": "kujo-pi release-readiness validation passed",
       "limitations": [],
       "artifact": "certification/evidence/ability-hosts-local.json"
