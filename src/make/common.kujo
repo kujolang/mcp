@@ -182,34 +182,31 @@ export func push_unique(values, value) {
 }
 
 export func render_markdown_bullets(lines) {
-    output := ""
+    parts := []
     idx := 0
     while idx < len(lines) {
-        output := output + "- " + to_string(lines[idx]) + "\n"
+        parts = push(parts, "- " + to_string(lines[idx]) + "\n")
         idx := idx + 1
     }
-    return output
+    return join(parts, "")
 }
 
 export func render_markdown_numbered(lines) {
-    output := ""
+    parts := []
     idx := 0
     while idx < len(lines) {
-        output := output + to_string(idx + 1) + ". " + to_string(lines[idx]) + "\n"
+        parts = push(parts, to_string(idx + 1) + ". " + to_string(lines[idx]) + "\n")
         idx := idx + 1
     }
-    return output
+    return join(parts, "")
 }
 
 export func render_lines(lines) {
-    output := ""
+    parts := []
     idx := 0
     while idx < len(lines) {
-        if idx > 0 {
-            output := output + "\n"
-        }
-        output := output + to_string(lines[idx])
+        parts = push(parts, to_string(lines[idx]))
         idx := idx + 1
     }
-    return output
+    return join(parts, "\n")
 }
