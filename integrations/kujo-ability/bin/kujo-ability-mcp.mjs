@@ -48,17 +48,17 @@ let toolCache = new Map();
 function validateTool(tool) {
   if (!tool || typeof tool !== "object") throw new Error("gateway tool descriptor must be an object");
   if (typeof tool.name !== "string" || !/^[A-Za-z0-9_-]{1,128}$/.test(tool.name)) throw new Error("gateway tool descriptor has an invalid name");
-  if (typeof tool.abilityId !== "string" || !/^[a-z0-9][a-z0-9.-]{2,199}$/.test(tool.abilityId)) throw new Error(`gateway tool '${tool.name}' has an invalid Ability ID`);
+  if (typeof tool.abilityId !== "string" || tool.abilityId.length > 240 || !/^[a-z][a-z0-9_-]{0,63}(\.[a-z][a-z0-9_-]{0,63}){2,}$/.test(tool.abilityId)) throw new Error(`gateway tool '${tool.name}' has an invalid Ability ID`);
   if (typeof tool.abilityVersion !== "string" || !/^\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?$/.test(tool.abilityVersion)) throw new Error(`gateway tool '${tool.name}' has an invalid Ability version`);
   if (typeof tool.abilityDigest !== "string" || !/^[0-9a-f]{64}$/.test(tool.abilityDigest)) throw new Error(`gateway tool '${tool.name}' has an invalid Ability digest`);
   if (!Array.isArray(tool.effects)) throw new Error(`gateway tool '${tool.name}' has invalid effects`);
-  if (!tool.inputSchema || tool.inputSchema.type !== "object" || typeof tool.inputSchema.properties !== "object") throw new Error(`gateway tool '${tool.name}' has an invalid input schema`);
-  if (typeof tool.execution !== "string" || !/^\/v1\/abilities\/[a-z0-9][a-z0-9-]*\/[a-z0-9][a-z0-9-]*\/run$/.test(tool.execution)) throw new Error(`gateway tool '${tool.name}' has an invalid execution path`);
+  if (!tool.inputSchema || tool.inputSchema.type !== "object" ||
+    ("properties" in tool.inputSchema && (!tool.inputSchema.properties || typeof tool.inputSchema.properties !== "object" || Array.isArray(tool.inputSchema.properties)))) throw new Error(`gateway tool '${tool.name}' has an invalid input schema`);
+  if (typeof tool.execution !== "string" || !/^\/v1\/abilities\/[a-z0-9][a-z0-9_-]*\/[a-z0-9][a-z0-9_-]*\/run$/.test(tool.execution)) throw new Error(`gateway tool '${tool.name}' has an invalid execution path`);
   return tool;
 }
 
 function hostInputSchema(schema) {
-  if (!schema || schema.type !== "object" || typeof schema.properties !== "object") return schema;
   return {
     ...schema,
     properties: {
@@ -77,6 +77,16 @@ function hostInputSchema(schema) {
   };
 }
 
+function hostAnnotations(annotations = {}) {
+  return {
+    title: annotations.title,
+    readOnlyHint: annotations.readOnlyHint ?? annotations.readonly,
+    destructiveHint: annotations.destructiveHint ?? annotations.destructive,
+    idempotentHint: annotations.idempotentHint ?? annotations.idempotent,
+    openWorldHint: annotations.openWorldHint,
+  };
+}
+
 async function listTools(signal) {
   const catalog = await gateway("/v1/ai/mcp/tools", { signal });
   if (!Array.isArray(catalog.tools)) throw new Error("gateway returned an invalid tool catalog");
@@ -84,7 +94,11 @@ async function listTools(signal) {
   if (new Set(tools.map((tool) => tool.name)).size !== tools.length) throw new Error("gateway returned duplicate tool names");
   toolCache = new Map(tools.map((tool) => [tool.name, tool]));
   const projected = tools.map(({ name, title, description, inputSchema, outputSchema, annotations, abilityId, abilityVersion, abilityDigest, effects }) => ({
-    name, title, description, inputSchema: control ? inputSchema : hostInputSchema(inputSchema), outputSchema: control ? controlledResultSchema : outputSchema, annotations,
+    name, title, description, inputSchema: control ? inputSchema : hostInputSchema(inputSchema),
+    outputSchema: control ? controlledResultSchema : outputSchema && {
+      type: "object", required: ["result"], properties: { result: outputSchema, ability: { type: "string" }, receipt: { type: "object" } },
+    },
+    annotations: hostAnnotations(annotations),
     _meta: { "kujo/abilityId": abilityId, "kujo/abilityVersion": abilityVersion, "kujo/abilityDigest": abilityDigest, "kujo/effects": effects },
   }));
   return projected;

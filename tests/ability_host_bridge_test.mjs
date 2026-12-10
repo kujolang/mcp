@@ -17,8 +17,10 @@ const server = createServer(async (request, response) => {
     { name: "cms__inspect", title: "Inspect", description: "Inspect the CMS", inputSchema: { type: "object", properties: {}, additionalProperties: false }, outputSchema: { type: "object" }, annotations: { readOnlyHint: true }, abilityId: "kujo.cms.site.inspect", abilityVersion: "1.0.0", abilityDigest: "a".repeat(64), effects: [{ kind: "read", resource: "kujo.cms.site" }], execution: "/v1/abilities/cms/inspect/run" },
     { name: "cms__slow", title: "Slow", description: "Exercise cancellation", inputSchema: { type: "object", properties: {}, additionalProperties: false }, outputSchema: { type: "object" }, annotations: { readOnlyHint: true }, abilityId: "kujo.cms.site.slow", abilityVersion: "1.0.0", abilityDigest: "b".repeat(64), effects: [{ kind: "read", resource: "kujo.cms.site" }], execution: "/v1/abilities/cms/slow/run" },
     { name: "cms__publish", title: "Publish", description: "Exercise approval and idempotency", inputSchema: { type: "object", properties: { title: { type: "string" } }, required: ["title"], additionalProperties: false }, outputSchema: { type: "object" }, annotations: { destructiveHint: true }, abilityId: "kujo.cms.site.publish", abilityVersion: "1.0.0", abilityDigest: "c".repeat(64), effects: [{ kind: "write", resource: "kujo.cms.site" }], execution: "/v1/abilities/cms/publish/run" },
+    { name: "plugin-forms_builder__forms-overview", title: "Form overview", description: "Inspect aggregate forms counts", inputSchema: { type: "object", additionalProperties: false }, outputSchema: { type: "object" }, annotations: { readonly: true }, abilityId: "kujo.plugin.forms_builder.forms.overview", abilityVersion: "1.0.0", abilityDigest: "d".repeat(64), effects: [{ kind: "read", resource: "kujo.plugin.forms_builder.forms" }], execution: "/v1/abilities/plugin-forms_builder/forms-overview/run" },
   ] } }));
   if (request.url === "/v1/abilities/cms/inspect/run") return response.end(JSON.stringify({ ok: true, data: { result: { healthy: true }, receipt: { schema: "kujo.ability.receipt/v1", status: "succeeded" } } }));
+  if (request.url === "/v1/abilities/plugin-forms_builder/forms-overview/run") return response.end(JSON.stringify({ ok: true, data: { result: { forms: 1 } } }));
   if (request.url === "/v1/abilities/cms/slow/run") {
     await new Promise((resolve) => setTimeout(resolve, 500));
     if (!response.destroyed) response.end(JSON.stringify({ ok: true, data: { receipt: { schema: "kujo.ability.receipt/v1", status: "succeeded" } } }));
@@ -114,6 +116,17 @@ send({ jsonrpc: "2.0", id: 10, method: "tools/call", params: { name: "cms__publi
 const conflicted = await waitFor(10);
 assert.equal(conflicted.result.isError, true);
 assert.equal(conflicted.result.structuredContent.details.code, "idempotency_conflict");
+
+const forms = listed.result.tools.find((tool) => tool.name === "plugin-forms_builder__forms-overview");
+assert.equal(forms._meta["kujo/abilityId"], "kujo.plugin.forms_builder.forms.overview");
+assert.ok(forms.inputSchema.properties._kujo);
+assert.deepEqual(forms.annotations, { readOnlyHint: true });
+assert.deepEqual(forms.outputSchema.required, ["result"]);
+assert.equal(forms.outputSchema.properties.result.type, "object");
+send({ jsonrpc: "2.0", id: 11, method: "tools/call", params: { name: forms.name, arguments: { _kujo: { invocationId: "forms-read" } } } });
+const formReport = await waitFor(11);
+assert.deepEqual(formReport.result.structuredContent.result, { forms: 1 });
+assert.deepEqual(requests.at(-1).body, { invocation_id: "forms-read", input: {} });
 
 child.kill(); server.close();
 console.log("ability host bridge contract passed");

@@ -46,6 +46,8 @@
 
 ## Unreleased
 
+- Accept canonical plugin identifiers with underscores and object schemas without a `properties` field in the STDIO bridge.
+- Project the successful gateway response envelope as the MCP output schema and translate CMS tool hints into MCP annotations.
 - Experimental imported `startAbilityMcp` host callback mode for controlled local
   Ability execution. Default CLI/standalone behavior is unchanged. Controlled
   mode returns bounded evidence references and never authorizes replay.
