@@ -1,11 +1,11 @@
 {
   "schema": "kujo.ability.host-certification/v1",
-  "generated_at": "2026-12-09T13:28:28.948Z",
+  "generated_at": "2026-12-23T06:35:24.950Z",
   "source_revisions": {
-    "mcp": "0a9c18f0ab902936b3363853fa45f6384c24316f",
+    "mcp": "d2a4640f8befcf3c5d1cee741362579370ea3415",
     "ability-gateway": "f029f1ad0157e6758c5963d964aca34db1dacc5e",
-    "agents-sdk": "18064c845707f2f3e9ac587e9f22660508894858",
-    "kujo-pi": "1ade3136e0e404bfd997099004fe0b6447acb92e"
+    "agents-sdk": "616e0c2f017354ffdc0fb00b680d057b3383b4cd",
+    "kujo-pi": "8a1fd305b7479c7d41cb7f0a3d2f86f907d9ed94"
   },
   "versions": {
     "package": "1.3.1",
@@ -13,7 +13,7 @@
     "mcp_protocol": "2025-11-25",
     "codex": "codex-cli 0.144.4",
     "cursor": "unavailable",
-    "vscode": "1.143.1"
+    "vscode": "1.151.1"
   },
   "checks": [
     {
@@ -23,7 +23,7 @@
       "command": "node tests/portable_ability_plugin_test.mjs",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 105,
+      "duration_ms": 172,
       "output_sha256": "df2b9a315a307dbbe140681448498cfc136500f4401d5ef925982c7338506ff9",
       "summary": "portable Ability plugin contract passed",
       "limitations": [],
@@ -36,7 +36,7 @@
       "command": "node tests/ability_host_bridge_test.mjs",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 818,
+      "duration_ms": 1054,
       "output_sha256": "7de97e2fceda4e8921e0db18b20be69230cdb64546104f365c752c2c3390fa31",
       "summary": "ability host bridge contract passed",
       "limitations": [],
@@ -49,7 +49,7 @@
       "command": "KUJO_REQUIRE_CODEX=1 node tests/codex_clean_profile_test.mjs",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 1896,
+      "duration_ms": 3263,
       "output_sha256": "8376225e9ff1ffcfb240a13eeb0dc4322701abfaeb12b4f2a4769febe3acace6",
       "summary": "Codex clean-profile plugin lifecycle passed (codex-cli 0.144.4)",
       "limitations": [
@@ -64,7 +64,7 @@
       "command": "node tests/ability_connector_cli_test.mjs",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 1530,
+      "duration_ms": 2786,
       "output_sha256": "ffaeda963bebc68bb50bb8bdde87bbc247ece0e1bdf33abfd04cfc5dc07b904f",
       "summary": "ability connector CLI lifecycle passed",
       "limitations": [
@@ -79,9 +79,9 @@
       "command": "KUJO_REQUIRE_VSCODE=1 node tests/vscode_clean_profile_test.mjs",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 830,
-      "output_sha256": "5195c6b5d3744c449f2a3aa2efb1fe955f3e25c6b02a7d8691910861cc8366e1",
-      "summary": "VS Code clean-profile MCP registration passed (1.143.1, e646868227c3e3a9e3f24277c8c7220be42c0be7, x64)",
+      "duration_ms": 1437,
+      "output_sha256": "510e85623fb0d4f98767be84b960bcb24f24e21d6e6acd7a32afe2f2028143c9",
+      "summary": "VS Code clean-profile MCP registration passed (1.151.1, 5333c1dd678257d8b3d71cbd683e0923ad2d3d0d, x64)",
       "limitations": [
         "The installed VS Code CLI accepted a clean-profile MCP registration; an interactive Copilot tool invocation was not driven."
       ],
@@ -94,7 +94,7 @@
       "command": "node tests/vscode_managed_evidence_test.mjs",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 92,
+      "duration_ms": 151,
       "output_sha256": "04ebd7ca45ac0f03e88a3f19868e2858af123524b8e589eb222dd571297c0f78",
       "summary": "VS Code managed gateway evidence validated",
       "limitations": [
@@ -109,9 +109,9 @@
       "command": "npx vitest run test/control-plane.test.ts",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 3833,
-      "output_sha256": "3f2171ae3148af931ad1bedd2dd9c493d743844719b6691a88ab5e7180bb51d4",
-      "summary": "   Duration  2.17s (transform 152ms, setup 0ms, import 230ms, tests 276ms, environment 0ms)",
+      "duration_ms": 12968,
+      "output_sha256": "83bcd78512f8b029c68fbf62a33dd6a0ba3d456e093a68333f951014377acc87",
+      "summary": "   Duration  4.71s (transform 310ms, setup 0ms, import 556ms, tests 520ms, environment 0ms)",
       "limitations": [
         "The generic client is a controlled Workers fixture with injected authenticated principal properties; the production OAuth transport is exercised separately by the managed VS Code certificate."
       ],
@@ -124,8 +124,8 @@
       "command": "kujo test-run tests/ability_contract_tests.kujo -v",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 535,
-      "output_sha256": "c410f618c2932a90b9f82f81d241a3e0f2cdf176502569ffd9c123a1e6844b1b",
+      "duration_ms": 869,
+      "output_sha256": "6b3a112b9409b333d1cd528cd1597fc517cbe47b89e7e32196906a4e1b4e160f",
       "summary": "All tests passed! ✨",
       "limitations": [],
       "artifact": "certification/evidence/ability-hosts-local.json"
@@ -137,8 +137,8 @@
       "command": "npm test",
       "status": "passed",
       "exit_code": 0,
-      "duration_ms": 17002,
-      "output_sha256": "279a4a5bde7050bbb165a37a8c580dedac7bf2cdf162aadf2f99decc3809c4b2",
+      "duration_ms": 43333,
+      "output_sha256": "439cfdb223e12d6ce9b25ec2fb88c0ed68ddae5fe542b9b2027ad67a947779be",
       "summary": "kujo-pi release-readiness validation passed",
       "limitations": [],
       "artifact": "certification/evidence/ability-hosts-local.json"
