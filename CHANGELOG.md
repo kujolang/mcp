@@ -2,8 +2,10 @@
 
 All notable changes to this project are documented in this file.
 
-## [Unreleased]
+## 1.3.4 - 2026-12-23
 
+- Verify compatibility with the official Kujo 1.11.0 release.
+- Pin Ability 1.3.1, bound catalog requests and assemble generated Markdown fragments once.
 ## [1.3.3] - 2026-10-22
 
 ### Fixed

@@ -4,7 +4,7 @@ command = ""
 output = "dist"
 
 [dependencies.ability]
-commit = "2dc7d4e9eb25e987544ac48793cd11d1999c45e0"
+commit = "fd5d34fba5eb5ae1a3f54836a0596d0248e87bc1"
 source = "github:kujolang/ability"
 
 [dev-dependencies]
@@ -27,7 +27,7 @@ license = "MIT"
 name = "mcp"
 readme = "README.md"
 repository = "https://github.com/kujolang/mcp"
-version = "1.3.3"
+version = "1.3.4"
 
 [package.exports]
 framework = "mcp.kujo"

@@ -32,9 +32,9 @@ jobs:
 
       - name: Install Kujo runtime
         id: kujo
-        uses: kujolang/kujo/.github/actions/setup-kujo@813072040a1ac643312f5163fcfa4f26474c9095
+        uses: kujolang/kujo/.github/actions/setup-kujo@82c79a67849d8b8c1ddf6998df3a64dea2c7aadc
         with:
-          version: v1.7.0
+          version: v1.11.0
 
       - name: Export Kujo runtime path
         shell: bash
@@ -46,8 +46,8 @@ jobs:
           set -euo pipefail
           kennel_dir="$RUNNER_TEMP/kennel"
           git clone --filter=blob:none https://github.com/kujolang/kennel.git "$kennel_dir"
-          git -C "$kennel_dir" checkout --detach b5e0cf290aa2af7a90b637a7c3bdb4324ea4f66d
-          test "$(git -C "$kennel_dir" rev-parse HEAD)" = "b5e0cf290aa2af7a90b637a7c3bdb4324ea4f66d"
+          git -C "$kennel_dir" checkout --detach 4d26faebbb6dd783b4d2b6c4782a56d7046ad130
+          test "$(git -C "$kennel_dir" rev-parse HEAD)" = "4d26faebbb6dd783b4d2b6c4782a56d7046ad130"
           "$KUJO_BIN" run "$kennel_dir/kennel.kujo" --interpreter -- validate --project-dir "$GITHUB_WORKSPACE"
           "$KUJO_BIN" run "$kennel_dir/kennel.kujo" --interpreter -- install --project-dir "$GITHUB_WORKSPACE"
           test -f kennel_packages/ability/ability.kujo

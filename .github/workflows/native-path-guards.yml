@@ -19,7 +19,7 @@ jobs:
       - name: Verify native Windows read/write boundaries
         shell: pwsh
         run: |
-          npm install --prefix "$env:RUNNER_TEMP/mcp-runtime" --ignore-scripts @kujolang/kujo-runtime@1.8.1
+          npm install --prefix "$env:RUNNER_TEMP/mcp-runtime" --ignore-scripts @kujolang/kujo-runtime@1.11.0
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $runtime = node -e "console.log(require(process.argv[1]).getKujoRuntimeInfo().binaryPath)" "$env:RUNNER_TEMP/mcp-runtime/node_modules/@kujolang/kujo-runtime"
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
